@@ -472,6 +472,14 @@ document.getElementById("clientList").innerHTML =
 
 render();
 </script>
-</body>
+<script>
+const OW_SUPABASE_URL = "https://igzkvvjnkcheewhriztt.supabase.co";
+const OW_SUPABASE_KEY = "sb_publishable_qa_7P0T1eJwaRs88v9qsaw_ml4PLRzl";
+
+const owSupabase = window.supabase.createClient(
+OW_SUPABASE_URL,
+OW_SUPABASE_KEY
+);
+</script></body>
 </html>
 
