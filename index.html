@@ -1,1 +1,371 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outdoor Workshop</title>
+<style>
+:root {
+  --navy:#102B46;
+  --blue:#244B70;
+  --bg:#F2F5F8;
+  --white:#FFFFFF;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#243447;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:25px 20px;
+}
+header h1 {margin:0;font-size:23px}
+header p {color:#C7D5E2;margin-bottom:0}
+nav {
+  display:flex;
+  gap:7px;
+  padding:12px;
+  background:white;
+  overflow-x:auto;
+}
+nav button {
+  border:0;
+  padding:11px 13px;
+  border-radius:8px;
+  background:#EDF2F7;
+  color:var(--navy);
+  font-weight:bold;
+  white-space:nowrap;
+}
+nav button.active {
+  background:var(--navy);
+  color:white;
+}
+main {max-width:900px;margin:auto;padding:18px}
+h2 {color:var(--navy)}
+h3 {color:var(--navy)}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.card,.panel {
+  background:white;
+  padding:17px;
+  border-radius:12px;
+  margin-bottom:14px;
+  box-shadow:0 2px 8px #102b4610;
+}
+.card small {color:#718096}
+.card strong {
+  display:block;
+  color:var(--navy);
+  font-size:22px;
+  margin-top:10px;
+}
+label {
+  display:block;
+  margin:13px 0 6px;
+  color:var(--navy);
+  font-weight:bold;
+  font-size:13px;
+}
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid #DCE3EA;
+  border-radius:8px;
+  background:white;
+  font-size:15px;
+}
+.primary {
+  width:100%;
+  margin-top:18px;
+  padding:14px;
+  border:0;
+  border-radius:8px;
+  background:var(--navy);
+  color:white;
+  font-weight:bold;
+  font-size:15px;
+}
+.item {
+  padding:13px 0;
+  border-bottom:1px solid #E1E7ED;
+}
+.item strong {color:var(--navy)}
+.item small {
+  display:block;
+  color:#718096;
+  margin-top:5px;
+}
+.actions {margin-top:9px}
+.actions button {
+  padding:8px;
+  border:0;
+  border-radius:6px;
+  background:#EDF2F7;
+  color:var(--navy);
+}
+.tag {
+  display:inline-block;
+  margin-top:7px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#EDF2F7;
+  color:var(--blue);
+  font-size:12px;
+}
+.hidden {display:none}
+.empty {color:#718096;font-size:14px}
+footer {
+  text-align:center;
+  padding:20px;
+  color:#718096;
+  font-size:12px;
+}
+@media(min-width:650px) {
+  .cards {grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>OUTDOOR WORKSHOP</h1>
+  <p>Gestion de ton activité</p>
+</header>
+
+<nav>
+  <button class="active" onclick="page('dashboard',this)">Accueil</button>
+  <button onclick="page('devis',this)">Devis</button>
+  <button onclick="page('clients',this)">Clients</button>
+  <button onclick="page('stats',this)">Statistiques</button>
+</nav>
+
+<main>
+
+<section id="dashboard">
+  <h2>Tableau de bord</h2>
+  <p id="month"></p>
+  <div class="cards">
+    <div class="card">
+      <small>Encaissé ce mois</small>
+      <strong id="paid">0 €</strong>
+    </div>
+    <div class="card">
+      <small>Devis en attente</small>
+      <strong id="pending">0 €</strong>
+    </div>
+    <div class="card">
+      <small>Devis acceptés</small>
+      <strong id="accepted">0 €</strong>
+    </div>
+    <div class="card">
+      <small>Prévision du mois</small>
+      <strong id="forecast">0 €</strong>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Dernières prestations</h3>
+    <div id="recent"></div>
+  </div>
+</section>
+
+<section id="devis" class="hidden">
+  <h2>Devis et prestations</h2>
+  <div class="panel">
+    <h3>Nouvel enregistrement</h3>
+    <form id="form">
+      <label>Nom du client</label>
+      <input id="client" required placeholder="Nom du client">
+
+      <label>Prestation</label>
+      <input id="service" required placeholder="Ex : Révision vélo">
+
+      <label>Montant en euros</label>
+      <input id="amount" type="number" min="0.01" step="0.01" required>
+
+      <label>Date</label>
+      <input id="date" type="date" required>
+
+      <label>Statut</label>
+      <select id="status">
+        <option>En attente</option>
+        <option>Accepté</option>
+        <option>Payé</option>
+      </select>
+
+      <button class="primary" type="submit">Enregistrer</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Historique</h3>
+    <div id="entries"></div>
+  </div>
+</section>
+
+<section id="clients" class="hidden">
+  <h2>Mes clients</h2>
+  <div class="panel">
+    <div id="clientList"></div>
+  </div>
+</section>
+
+<section id="stats" class="hidden">
+  <h2>Statistiques</h2>
+  <div class="cards">
+    <div class="card">
+      <small>Encaissé cette année</small>
+      <strong id="yearPaid">0 €</strong>
+    </div>
+    <div class="card">
+      <small>Nombre d'enregistrements</small>
+      <strong id="count">0</strong>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Répartition</h3>
+    <div id="distribution"></div>
+  </div>
+</section>
+
+</main>
+<footer>Outdoor Workshop · Gestion de ton activité</footer>
+
+<script>
+const KEY = "outdoorWorkshopData";
+let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+const now = new Date();
+const monthKey = now.toISOString().slice(0,7);
+const yearKey = String(now.getFullYear());
+
+document.getElementById("month").textContent =
+  now.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+document.getElementById("date").value =
+  now.toISOString().slice(0,10);
+
+function money(n) {
+  return Number(n).toLocaleString("fr-FR",{
+    style:"currency",currency:"EUR"
+  });
+}
+
+function safe(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function page(id,btn) {
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+document.getElementById("form").addEventListener("submit",function(e) {
+  e.preventDefault();
+  data.unshift({
+    id:Date.now(),
+    client:document.getElementById("client").value.trim(),
+    service:document.getElementById("service").value.trim(),
+    amount:Number(document.getElementById("amount").value),
+    date:document.getElementById("date").value,
+    status:document.getElementById("status").value
+  });
+  localStorage.setItem(KEY,JSON.stringify(data));
+  this.reset();
+  document.getElementById("date").value=now.toISOString().slice(0,10);
+  render();
+  alert("Enregistrement effectué !");
+});
+
+function changeStatus(id,value) {
+  const item=data.find(x=>x.id===id);
+  if(item) {
+    item.status=value;
+    localStorage.setItem(KEY,JSON.stringify(data));
+    render();
+  }
+}
+
+function removeItem(id) {
+  if(confirm("Supprimer cet enregistrement ?")) {
+    data=data.filter(x=>x.id!==id);
+    localStorage.setItem(KEY,JSON.stringify(data));
+    render();
+  }
+}
+
+function itemHTML(x) {
+  return `<div class="item">
+    <strong>${safe(x.client)}</strong> · ${money(x.amount)}
+    <small>${safe(x.service)} · ${safe(x.date)}</small>
+    <span class="tag">${safe(x.status)}</span>
+    <div class="actions">
+      <select onchange="changeStatus(${x.id},this.value)">
+        ${["En attente","Accepté","Payé"].map(s=>
+          `<option ${x.status===s?"selected":""}>${s}</option>`
+        ).join("")}
+      </select>
+      <button onclick="removeItem(${x.id})">Supprimer</button>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const monthly=data.filter(x=>x.date.startsWith(monthKey));
+  const sum=(list)=>list.reduce((a,x)=>a+x.amount,0);
+
+  const paid=monthly.filter(x=>x.status==="Payé");
+  const pending=monthly.filter(x=>x.status==="En attente");
+  const accepted=monthly.filter(x=>x.status==="Accepté");
+
+  document.getElementById("paid").textContent=money(sum(paid));
+  document.getElementById("pending").textContent=money(sum(pending));
+  document.getElementById("accepted").textContent=money(sum(accepted));
+  document.getElementById("forecast").textContent=money(sum(paid)+sum(accepted));
+
+  document.getElementById("recent").innerHTML=
+    data.length ? data.slice(0,5).map(itemHTML).join("") :
+    '<p class="empty">Aucune prestation enregistrée.</p>';
+
+  document.getElementById("entries").innerHTML=
+    data.length ? data.map(itemHTML).join("") :
+    '<p class="empty">Aucun devis enregistré.</p>';
+
+  const names=[...new Set(data.map(x=>x.client))].sort();
+  document.getElementById("clientList").innerHTML=
+    names.length ? names.map(name=>{
+      const list=data.filter(x=>x.client===name);
+      return `<div class="item"><strong>${safe(name)}</strong>
+      <small>${list.length} prestation(s) · Total ${money(sum(list))}</small></div>`;
+    }).join("") : '<p class="empty">Aucun client enregistré.</p>';
+
+  const yearly=data.filter(x=>x.date.startsWith(yearKey));
+  document.getElementById("yearPaid").textContent=
+    money(sum(yearly.filter(x=>x.status==="Payé")));
+  document.getElementById("count").textContent=data.length;
+
+  document.getElementById("distribution").innerHTML=
+    ["En attente","Accepté","Payé"].map(s=>{
+      const list=data.filter(x=>x.status===s);
+      return `<div class="item"><strong>${s}</strong>
+      <small>${list.length} dossier(s) · ${money(sum(list))}</small></div>`;
+    }).join("");
+}
+
+render();
+</script>
+</body>
+</html>
+
