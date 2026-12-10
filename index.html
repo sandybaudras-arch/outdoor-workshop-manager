@@ -480,6 +480,19 @@ const owSupabase = window.supabase.createClient(
 OW_SUPABASE_URL,
 OW_SUPABASE_KEY
 );
-</script></body>
+async function connexion(email, password) {
+const { data, error } = await supabase.auth.signInWithPassword({
+email: email,
+password: password
+});
+
+if (error) {
+alert("Erreur de connexion : " + error.message);
+return;
+}
+
+alert("Connexion réussie !");
+location.reload();
+}</script></body>
 </html>
 
