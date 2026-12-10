@@ -489,7 +489,17 @@ document.getElementById("clientList").innerHTML =
     }).join("");
 }
 
+supabase.auth.getSession().then(({ data: { session } }) => {
+const login = document.getElementById("loginScreen");
+
+if (session) {
+login.style.display = "none";
 render();
+} else {
+login.style.display = "block";
+document.getElementById("dashboard").style.display = "none";
+}
+});
 </script>
 <script>
 const OW_SUPABASE_URL = "https://igzkvvjnkcheewhriztt.supabase.co";
