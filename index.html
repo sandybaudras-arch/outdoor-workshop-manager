@@ -210,12 +210,33 @@ footer {
   </div>
 </section>
 
+
 <section id="clients" class="hidden">
   <h2>Mes clients</h2>
+
   <div class="panel">
+    <h3>Ajouter un client</h3>
+
+    <form id="clientForm">
+      <label>Nom et prénom</label>
+      <input id="newClientName" required placeholder="Ex : Jean Dupont">
+
+      <label>Téléphone</label>
+      <input id="newClientPhone" type="tel" placeholder="06...">
+
+      <label>Adresse</label>
+      <input id="newClientAddress" placeholder="Adresse du client">
+
+      <button class="primary" type="submit">Enregistrer le client</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Liste de mes clients</h3>
     <div id="clientList"></div>
   </div>
 </section>
+
 
 <section id="stats" class="hidden">
   <h2>Statistiques</h2>
@@ -322,6 +343,57 @@ function itemHTML(x) {
   </div>`;
 }
 
+let clients = JSON.parse(localStorage.getItem("outdoorWorkshopClients") || "[]");
+
+document.getElementById("clientForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("newClientName").value.trim();
+  const phone = document.getElementById("newClientPhone").value.trim();
+  const address = document.getElementById("newClientAddress").value.trim();
+
+  const existing = clients.find(c => c.name.toLowerCase() === name.toLowerCase());
+
+  if (existing) {
+    existing.phone = phone;
+    existing.address = address;
+  } else {
+    clients.push({name, phone, address});
+  }
+
+  localStorage.setItem("outdoorWorkshopClients", JSON.stringify(clients));
+
+  this.reset();
+  alert("Client enregistré !");
+});
+
+function editClient(encodedName) {
+  const name = decodeURIComponent(encodedName);
+
+  const client = clients.find(c =>
+    c.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (!client) return;
+
+  const phone = prompt("Numéro de téléphone :", client.phone || "");
+  if (phone === null) return;
+
+  const address = prompt("Adresse du client :", client.address || "");
+  if (address === null) return;
+
+  client.phone = phone.trim();
+  client.address = address.trim();
+
+  localStorage.setItem(
+    "outdoorWorkshopClients",
+    JSON.stringify(clients)
+  );
+
+  render();
+  alert("Coordonnées du client mises à jour !");
+}
+
 function render() {
   const monthly=data.filter(x=>x.date.startsWith(monthKey));
   const sum=(list)=>list.reduce((a,x)=>a+x.amount,0);
@@ -343,13 +415,46 @@ function render() {
     data.length ? data.map(itemHTML).join("") :
     '<p class="empty">Aucun devis enregistré.</p>';
 
-  const names=[...new Set(data.map(x=>x.client))].sort();
-  document.getElementById("clientList").innerHTML=
-    names.length ? names.map(name=>{
-      const list=data.filter(x=>x.client===name);
-      return `<div class="item"><strong>${safe(name)}</strong>
-      <small>${list.length} prestation(s) · Total ${money(sum(list))}</small></div>`;
-    }).join("") : '<p class="empty">Aucun client enregistré.</p>';
+  
+const clientMap = new Map();
+
+clients.forEach(c => {
+  clientMap.set(c.name.toLowerCase(), c);
+});
+
+data.forEach(x => {
+  const key = x.client.toLowerCase();
+  if (!clientMap.has(key)) {
+    clientMap.set(key, {
+      name: x.client,
+      phone: "",
+      address: ""
+    });
+  }
+});
+
+document.getElementById("clientList").innerHTML =
+  clientMap.size ? [...clientMap.values()].map(c => {
+    const list = data.filter(x =>
+      x.client.toLowerCase() === c.name.toLowerCase()
+    );
+
+    const total = list.reduce((s, x) => s + x.amount, 0);
+
+    return `<div class="item">
+      <strong>${safe(c.name)}</strong>
+      <small>Téléphone : ${safe(c.phone || "Non renseigné")}</small>
+      <small>Adresse : ${safe(c.address || "Non renseignée")}</small>
+      <small>${list.length} prestation(s) · Total : ${money(total)}</small>
+      <div class="actions">
+        <button onclick="editClient('${encodeURIComponent(c.name)}')">
+          Modifier les coordonnées
+        </button>
+      </div>
+    </div>`;
+  }).join("") :
+  '<p class="empty">Aucun client enregistré.</p>';
+
 
   const yearly=data.filter(x=>x.date.startsWith(yearKey));
   document.getElementById("yearPaid").textContent=
