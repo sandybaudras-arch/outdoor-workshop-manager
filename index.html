@@ -136,6 +136,25 @@ footer {
 </style>
 </head>
 <body>
+<div id="loginScreen" style="display:none; padding:30px; text-align:center;">
+<h2>Outdoor Workshop</h2>
+<h3>Connexion</h3>
+
+<input id="loginEmail" type="email" placeholder="Adresse e-mail">
+
+<br><br>
+
+<input id="loginPassword" type="password" placeholder="Mot de passe">
+
+<br><br>
+
+<button onclick="connexion(
+document.getElementById('loginEmail').value,
+document.getElementById('loginPassword').value
+)">
+Se connecter
+</button>
+</div>
 
 <header>
   <h1>OUTDOOR WORKSHOP</h1>
