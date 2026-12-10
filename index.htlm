@@ -1,1 +1,29 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outdoor Workshop</title>
+<style>
+body{background:#101812;color:white;font-family:Arial;padding:20px}
+h1{color:#9bd36a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1b2820;padding:20px;border-radius:14px}
+small{color:#aaa}
+strong{display:block;color:#9bd36a;font-size:23px;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>OUTDOOR WORKSHOP</h1>
+<p>Mon tableau de bord</p>
+<div class="grid">
+<div class="card"><small>CA encaissé ce mois</small><strong>0 €</strong></div>
+<div class="card"><small>Devis en attente</small><strong>0 €</strong></div>
+<div class="card"><small>Devis acceptés</small><strong>0 €</strong></div>
+<div class="card"><small>Prévisionnel du mois</small><strong>0 €</strong></div>
+</div>
+<h2>Bienvenue dans ton espace de gestion !</h2>
+</body>
+</html>
+
