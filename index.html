@@ -363,7 +363,27 @@ function itemHTML(x) {
   </div>`;
 }
 
-let clients = JSON.parse(localStorage.getItem("outdoorWorkshopClients") || "[]");
+let clients = [];
+
+async function chargerClients() {
+  const { data, error } = await owSupabase
+    .from("clients")
+    .select("*");
+
+  if (error) {
+    alert("Erreur de chargement des clients : " + error.message);
+    return;
+  }
+
+  clients = data.map(c => ({
+    id: c.id,
+    name: c.nom,
+    phone: c.telephone || "",
+    address: c.adresse || ""
+  }));
+
+  render();
+}
 
 document.getElementById("clientForm").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -522,7 +542,7 @@ owSupabase.auth.getSession().then(({ data: { session } }) => {
   if (session) {
     login.style.display = "none";
     dashboard.style.display = "block";
-    render();
+    chargerClients();
   } else {
     login.style.display = "block";
     dashboard.style.display = "none";
