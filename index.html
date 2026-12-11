@@ -492,14 +492,30 @@ document.getElementById("clientList").innerHTML =
 
 </script>
 <script>
+
 const OW_SUPABASE_URL = "https://igzkvvjnkcheewhriztt.supabase.co";
 const OW_SUPABASE_KEY = "sb_publishable_qa_7P0T1eJwaRs88v9qsaw_ml4PLRzl";
 
 const owSupabase = window.supabase.createClient(
-OW_SUPABASE_URL,
-OW_SUPABASE_KEY
+  OW_SUPABASE_URL,
+  OW_SUPABASE_KEY
 );
-async function connexion(email, password) {owSupabase.auth.getSession().then(({ data: { session } }) => {
+
+async function connexion(email, password) {
+  const { data, error } = await owSupabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    alert("Erreur de connexion : " + error.message);
+    return;
+  }
+
+  location.reload();
+}
+
+owSupabase.auth.getSession().then(({ data: { session } }) => {
   const login = document.getElementById("loginScreen");
   const dashboard = document.getElementById("dashboard");
 
@@ -512,18 +528,7 @@ async function connexion(email, password) {owSupabase.auth.getSession().then(({ 
     dashboard.style.display = "none";
   }
 });
-const { data, error } = await owSupabase.auth.signInWithPassword({
-email: email,
-password: password
-});
 
-if (error) {
-alert("Erreur de connexion : " + error.message);
-return;
-}
-
-alert("Connexion réussie !");
-location.reload();
 }</script></body>
 </html>
 
