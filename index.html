@@ -489,17 +489,7 @@ document.getElementById("clientList").innerHTML =
     }).join("");
 }
 
-owSupabase.auth.getSession().then(({ data: { session } }) => {
-const login = document.getElementById("loginScreen");
 
-if (session) {
-login.style.display = "none";
-render();
-} else {
-login.style.display = "block";
-document.getElementById("dashboard").style.display = "none";
-}
-});
 </script>
 <script>
 const OW_SUPABASE_URL = "https://igzkvvjnkcheewhriztt.supabase.co";
@@ -509,7 +499,19 @@ const owSupabase = window.supabase.createClient(
 OW_SUPABASE_URL,
 OW_SUPABASE_KEY
 );
-async function connexion(email, password) {
+async function connexion(email, password) {owSupabase.auth.getSession().then(({ data: { session } }) => {
+  const login = document.getElementById("loginScreen");
+  const dashboard = document.getElementById("dashboard");
+
+  if (session) {
+    login.style.display = "none";
+    dashboard.style.display = "block";
+    render();
+  } else {
+    login.style.display = "block";
+    dashboard.style.display = "none";
+  }
+});
 const { data, error } = await owSupabase.auth.signInWithPassword({
 email: email,
 password: password
