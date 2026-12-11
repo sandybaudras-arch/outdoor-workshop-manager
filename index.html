@@ -367,7 +367,7 @@ let clients = [];
 
 async function chargerClients() {
   const { data, error } = await owSupabase
-    .from("clients")
+    .from("ow_clients")
     .select("*");
 
   if (error) {
